@@ -51,6 +51,38 @@ def test_bad_manifests(tmp_path, manifest, expected):
     assert any(expected in e for e in errors), errors
 
 
+def test_globstar_files_entry_covers_ui_page_at_root(tmp_path):
+    """files { 'html/**/*' } must cover html/index.html (glob ** matches zero dirs)."""
+    write_files(tmp_path, {
+        "fxmanifest.lua": "fx_version 'cerulean'\ngames { 'gta5' }\n"
+                          "ui_page 'html/index.html'\nfiles { 'html/**/*' }\n",
+        "html/index.html": "",
+    })
+    errors = validate_manifest(str(tmp_path))["errors"]
+    assert not any("not covered by a files entry" in e for e in errors), errors
+
+
+def test_single_star_files_entry_does_not_cover_nested_ui_page(tmp_path):
+    """files { 'html/*' } must not cover html/sub/index.html (glob * is one segment)."""
+    write_files(tmp_path, {
+        "fxmanifest.lua": "fx_version 'cerulean'\ngames { 'gta5' }\n"
+                          "ui_page 'html/sub/index.html'\nfiles { 'html/*' }\n",
+        "html/sub/index.html": "",
+    })
+    errors = validate_manifest(str(tmp_path))["errors"]
+    assert any("not covered by a files entry" in e for e in errors), errors
+
+
+def test_globstar_files_entry_covers_unbuilt_ui_page(tmp_path):
+    """files { 'web/dist/**' } covers web/dist/index.html even before it is built."""
+    write_files(tmp_path, {
+        "fxmanifest.lua": "fx_version 'cerulean'\ngames { 'gta5' }\n"
+                          "ui_page 'web/dist/index.html'\nfiles { 'web/dist/**' }\n",
+    })
+    errors = validate_manifest(str(tmp_path))["errors"]
+    assert not any("not covered by a files entry" in e for e in errors), errors
+
+
 def test_build_output_is_a_warning(tmp_path):
     write_files(tmp_path, {"fxmanifest.lua": "fx_version 'cerulean'\ngames { 'gta5' }\n"
                                              "client_scripts { 'dist/x.Client.net.dll' }\n"})
