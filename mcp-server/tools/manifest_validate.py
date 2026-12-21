@@ -11,7 +11,6 @@ and reports errors and warnings.
 
 from __future__ import annotations
 
-import fnmatch
 import glob
 import json
 import os
@@ -64,6 +63,41 @@ def _is_build_output(path: str) -> bool:
 
 def _resolves(resource_dir: str, pattern: str) -> bool:
     return bool(glob.glob(os.path.join(resource_dir, pattern), recursive=True))
+
+
+def _glob_to_regex(pattern: str) -> re.Pattern:
+    """Translate a files glob to a segment-aware regex.
+
+    ``**`` matches zero or more path segments; ``*`` and ``?`` never cross a
+    directory separator. This matches the semantics of ``glob.glob(...,
+    recursive=True)`` without needing the file to exist on disk, so unbuilt
+    build output (e.g. ``web/dist/**``) is covered too.
+    """
+    pattern = pattern.replace("\\", "/")
+    out, i = [], 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out.append("(?:[^/]+/)*")
+            i += 3
+        elif pattern.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif pattern[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pattern[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(pattern[i]))
+            i += 1
+    return re.compile("^" + "".join(out) + "$")
+
+
+def _covers(ui: str, file_globs: list[str]) -> bool:
+    """Check a ui_page against files globs using glob's ``**`` semantics."""
+    ui = ui.replace("\\", "/")
+    return any(_glob_to_regex(g).match(ui) for g in file_globs)
 
 
 def validate_manifest(path: str) -> dict:
@@ -124,7 +158,7 @@ def validate_manifest(path: str) -> dict:
             if not _resolves(resource_dir, ui):
                 (warnings if _is_build_output(ui) else errors).append(f"ui_page '{ui}' does not exist")
             file_globs = d.get("files", []) + d.get("file", [])
-            if not any(fnmatch.fnmatch(ui, g.replace("**", "*")) for g in file_globs):
+            if not _covers(ui, file_globs):
                 errors.append(f"ui_page '{ui}' is not covered by a files entry, so clients cannot load it")
 
     deps = set(d.get("dependency", []) + d.get("dependencies", []))
