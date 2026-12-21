@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.17.1] - 2026-12-21
+
+See [release notes](https://github.com/TMHSDigital/CFX-Developer-Tools/releases/tag/v0.17.1) for details.
+
 ## [0.17.0] - 2026-11-21
 
 See [release notes](https://github.com/TMHSDigital/CFX-Developer-Tools/releases/tag/v0.17.0) for details.
