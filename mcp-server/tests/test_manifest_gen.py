@@ -131,3 +131,21 @@ def test_update_mode_errors_and_no_change(tmp_path):
     (tmp_path / "fxmanifest.lua").write_text(EXISTING, encoding="utf-8")
     assert generate_manifest("r", "gta5", "lua", "standalone", mode="update", workspace_path=str(tmp_path),
                              dependencies=["oxmysql"]).startswith("No changes")
+
+
+def test_supplied_scripts_classify_short_folder_names_by_side():
+    m = generate_manifest("r", "gta5", "lua", "standalone",
+                          scripts=["sv/database.lua", "cl/main.lua", "server/extra.lua", "client/extra.lua"])
+    b = blocks(m)
+    assert b["server_scripts"] == ["sv/database.lua", "server/extra.lua"]
+    assert b["client_scripts"] == ["cl/main.lua", "client/extra.lua"]
+    assert not [p for p in b.get("shared_scripts", []) if p.startswith(("sv/", "cl/"))]
+
+
+def test_update_mode_classifies_short_folder_names_by_side(tmp_path):
+    (tmp_path / "fxmanifest.lua").write_text(EXISTING, encoding="utf-8")
+    out = generate_manifest("r", "gta5", "lua", "standalone", mode="update", workspace_path=str(tmp_path),
+                            scripts=["sv/database.lua", "cl/main.lua"])
+    assert "+server_script 'sv/database.lua'" in out
+    assert "+client_script 'cl/main.lua'" in out
+    assert "+shared_script" not in out

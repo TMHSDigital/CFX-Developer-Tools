@@ -30,9 +30,9 @@ def _classify_script(path: str) -> str:
     lower = path.replace("\\", "/").lower()
     base = lower.rsplit("/", 1)[-1]
     parts = lower.split("/")
-    if base.startswith("cl_") or "client" in parts[:-1] or base.startswith("client"):
+    if base.startswith("cl_") or "cl" in parts[:-1] or "client" in parts[:-1] or base.startswith("client"):
         return "client"
-    if base.startswith("sv_") or "server" in parts[:-1] or base.startswith("server"):
+    if base.startswith("sv_") or "sv" in parts[:-1] or "server" in parts[:-1] or base.startswith("server"):
         return "server"
     return "shared"
 
