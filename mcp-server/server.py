@@ -2,8 +2,13 @@
 CFX Developer Tools - MCP Server
 
 A Model Context Protocol server that provides tools for FiveM/RedM
-resource development: scaffolding, native lookup, manifest generation,
-event search, documentation search, and framework detection.
+resource development, including resource scaffolding, native lookup,
+manifest generation and validation, event search, documentation search,
+framework detection, and txAdmin server, resource, and player management.
+
+The server also registers skills and rules as MCP resources using
+cfx://skills/<name> and cfx://rules/<name>, and exposes skill prompts
+using cfx-<name>.
 """
 
 import os

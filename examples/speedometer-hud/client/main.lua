@@ -7,7 +7,7 @@ local KMH = 3.6
 local hudShown = false
 -- Last integer speed we pushed to the NUI, so we only send 'speed' on a change.
 local lastSpeed = -1
--- Time of the last 'speed' message, so a steady speed still refreshes at ~10Hz.
+-- Time of the last 'speed' message, used to cap updates at one per SEND_INTERVAL_MS.
 local lastSent = 0
 
 -- Convert a raw m/s value to the configured display unit, rounded to an int.
